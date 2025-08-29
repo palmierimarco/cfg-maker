@@ -1,0 +1,785 @@
+!
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec localtime
+service call-home
+no platform punt-keepalive disable-kernel-core
+!
+hostname HOST_NAME
+!
+!
+vrf definition Mgmt-vrf
+ !
+ address-family ipv4
+ exit-address-family
+ !
+ address-family ipv6
+ exit-address-family
+!
+!
+aaa new-model
+aaa local authentication attempts max-fail 3
+!
+!
+aaa group server tacacs+ ISE
+ server-private 10.213.68.29 key 7 050E050C2E404F0A110C16040E
+ server-private 10.207.68.29 key 7 08244F4D061504141A020D122F
+!
+aaa authentication login default group ISE local-case
+aaa authorization console
+aaa authorization config-commands
+aaa authorization exec default group ISE local 
+aaa authorization commands 15 default group ISE local 
+aaa authorization network default group radius 
+aaa accounting exec default start-stop group ISE
+aaa accounting commands 1 default start-stop group ISE
+aaa accounting commands 15 default start-stop group ISE
+!
+!
+!
+!
+!
+!
+aaa session-id common
+clock timezone CET 1 0
+clock summer-time CEST recurring last Sun Mar 2:00 last Sun Oct 2:00
+switch 1 provision c9300-48u
+!
+!
+!
+!
+call-home
+ ! If contact email address in call-home is configured as sch-smart-licensing@cisco.com
+ ! the email address configured in Cisco Smart License Portal will be used as contact email address to send SCH notifications.
+ contact-email-addr sch-smart-licensing@cisco.com
+ no http secure server-identity-check
+ profile "SSM-SKY"
+  reporting smart-licensing-data
+  destination transport-method http
+  destination address http http://10.207.81.22:80/Transportgateway/services/DeviceRequestHandler 
+!
+!
+!
+!
+ip nbar http-services
+!
+!
+!
+no ip domain lookup
+ip domain name sky.local
+!
+!
+!
+ip dhcp snooping vlan 600-799
+no ip dhcp snooping information option
+ip dhcp snooping
+login on-success log
+!
+!
+!
+!
+!
+!
+!
+!
+crypto pki trustpoint TP-self-signed-1145175485
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-1145175485
+ revocation-check none
+ rsakeypair TP-self-signed-1145175485
+!
+crypto pki trustpoint SLA-TrustPoint
+ enrollment terminal
+ revocation-check crl
+!
+!
+crypto pki certificate chain TP-self-signed-1145175485
+ certificate self-signed 01
+  30820330 30820218 A0030201 02020101 300D0609 2A864886 F70D0101 05050030 
+  31312F30 2D060355 04031326 494F532D 53656C66 2D536967 6E65642D 43657274 
+  69666963 6174652D 31313435 31373534 3835301E 170D3139 31323036 31363135 
+  32365A17 0D333030 31303130 30303030 305A3031 312F302D 06035504 03132649 
+  4F532D53 656C662D 5369676E 65642D43 65727469 66696361 74652D31 31343531 
+  37353438 35308201 22300D06 092A8648 86F70D01 01010500 0382010F 00308201 
+  0A028201 0100BD01 7BF57745 95514AF6 A18E9DB2 2D972507 9A4BF54E 213AC750 
+  C34E4782 7BD3F732 D90C8D98 8B8FCB86 E41E7186 9D482CC8 C69699E5 8EB4C00A 
+  6BE48656 1AEAAF4E 9AEC74E5 FE2A6E09 3EC3598C 25A7BF6A 61C17AA2 C01736E3 
+  52EF17A4 62089AC2 3A1CA85B 11158E9B A1501DBA 8D509C99 69197E09 C22AB920 
+  ABBE7259 B2278223 DC7E38C5 F7254187 6D383B67 3F4D41D7 A7529726 4B745260 
+  363FBE03 597AEFB6 CF7DCDD4 AC6803AD 2C5C741E 3C4AEAA1 498C0C9C 3E37ECF9 
+  1A980C2C 4D5BFD1A 81BD9A95 4724DAEF F2EBEAB8 04C051F8 9DE4ADFB 85805154 
+  D1D0415C 4B29D9E6 8B2D7EFF A4C1355A 53CB48F5 ECA26A92 C8602007 D1A8950F 
+  C66A7F4F 11890203 010001A3 53305130 0F060355 1D130101 FF040530 030101FF 
+  301F0603 551D2304 18301680 141C212F 514D2F78 A49B9688 A08C8D12 6114579F 
+  E9301D06 03551D0E 04160414 1C212F51 4D2F78A4 9B9688A0 8C8D1261 14579FE9 
+  300D0609 2A864886 F70D0101 05050003 82010100 90556588 F213FF85 FF14E89B 
+  F7BAD79D A6097D68 B5C53A28 FE22D9C8 0A23A921 74988CBC ABA40BA2 4C1140E6 
+  355694DF E1304D6E A73FA353 806BFC8B 3CF80F76 26ED44E2 DF4B8CFB 2161B4D5 
+  71BD3968 5575CBD4 49D912BA 3FFB5EBF 07F235CA 50DF90E8 0C05DAF3 8F29D614 
+  59EA28F0 94915AED 1B523DE0 A3BD6409 7EDFDBDF EDDDA254 9DFEB654 695EE0AE 
+  81E831C2 23BA68F6 774F9194 1B351873 C5426BDC 52863BB3 58CFB30A DD2340EF 
+  C510C64B B1B7C7DB 34CAD218 16DA58F5 9CE218AD DD3F7310 BB3D1AC5 4E285774 
+  6E5A3571 20B2C9F0 01926F53 B7176CA5 436BECCA D1FBC364 6AE3141C 7F970282 
+  5063827A C3599DA4 06CB2825 80484C0C A7EFE7D1
+  	quit
+crypto pki certificate chain SLA-TrustPoint
+!
+license boot level network-advantage addon dna-advantage
+license smart transport callhome
+!
+network-policy profile 1
+ voice vlan 724
+!
+!
+!
+diagnostic bootup level minimal
+!
+spanning-tree mode mst
+spanning-tree extend system-id
+!
+spanning-tree mst configuration
+ name OFFICE
+ revision 1
+ instance 1 vlan 2-49, 90-199
+ instance 2 vlan 200-299
+ instance 3 vlan 300-399
+ instance 4 vlan 801-862, 864-869, 871-879, 884-889, 891-899
+ instance 5 vlan 50-89, 605
+ instance 6 vlan 600-604, 606-740, 742-750, 752-799, 863, 890
+ instance 7 vlan 910-929, 2620-2621
+ instance 8 vlan 741, 751, 870
+ instance 9 vlan 880-883
+!
+!
+errdisable recovery cause bpduguard
+errdisable recovery interval 86400
+
+et-analytics
+netconf-yang
+!
+restconf
+username piffero privilege 15 secret 5 $1$2Vjw$/h/wyyQeHV8nwfOfhHuMb/
+!
+redundancy
+ mode sso
+!
+!
+!
+!
+!
+transceiver type all
+ monitoring
+!
+lldp run
+!
+class-map match-all WEBUI-BROADCAST_VIDEO-NBAR
+ match protocol attribute traffic-class broadcast-video
+ match protocol attribute business-relevance business-relevant
+class-map match-any system-cpp-police-topology-control
+  description Topology control
+class-map match-any system-cpp-police-sw-forward
+  description Sw forwarding, L2 LVX data, LOGGING
+class-map match-all WEBUI-VOICE-NBAR
+ match protocol attribute traffic-class voip-telephony
+ match protocol attribute business-relevance business-relevant
+class-map match-all WEBUI-BULK_DATA-NBAR
+ match protocol attribute traffic-class bulk-data
+ match protocol attribute business-relevance business-relevant
+class-map match-any system-cpp-default
+  description Inter FED, EWLC control, EWLC data
+class-map match-all WEBUI-SIGNALING-NBAR
+ match protocol attribute traffic-class signaling
+ match protocol attribute business-relevance business-relevant
+class-map match-any WEBUI-NETWORK_CONTROL-DSCP
+ match dscp cs2 
+ match dscp cs3 
+ match dscp cs6 
+ match dscp cs7 
+class-map match-all WEBUI-SCAVENGER-NBAR
+ match protocol attribute business-relevance business-irrelevant
+class-map match-any system-cpp-police-sys-data
+  description Learning cache ovfl, High Rate App, Exception, EGR Exception, NFL SAMPLED DATA, RPF Failed
+class-map match-any WEBUI-SCAVENGER-DSCP
+ match dscp cs1 
+class-map match-all WEBUI-NETWORK_CONTROL-NBAR
+ match protocol attribute traffic-class network-control
+ match protocol attribute business-relevance business-relevant
+class-map match-any WEBUI-BULK_DATA-DSCP
+ match dscp af11 
+ match dscp af12 
+ match dscp af13 
+class-map match-any WEBUI-BROADCAST_VIDEO-DSCP
+ match dscp cs4 
+ match dscp af41 
+ match dscp af42 
+ match dscp af43 
+ match dscp cs5 
+class-map match-all WEBUI-MULTIMEDIA_CONFERENCING-NBAR
+ match protocol attribute traffic-class multimedia-conferencing
+ match protocol attribute business-relevance business-relevant
+class-map match-any system-cpp-police-punt-webauth
+  description Punt Webauth
+class-map match-any WEBUI-VOICE-DSCP
+ match dscp ef 
+class-map match-any system-cpp-police-l2lvx-control
+  description L2 LVX control packets
+class-map match-any system-cpp-police-forus
+  description Forus Address resolution and Forus traffic
+class-map match-any system-cpp-police-multicast-end-station
+  description MCAST END STATION
+class-map match-any system-cpp-police-high-rate-app
+  description High Rate Applications 
+class-map match-any system-cpp-police-multicast
+  description Transit Traffic and MCAST Data
+class-map match-all WEBUI-NETWORK_MANAGEMENT-NBAR
+ match protocol attribute traffic-class ops-admin-mgmt
+ match protocol attribute business-relevance business-relevant
+class-map match-any system-cpp-police-l2-control
+  description L2 control
+class-map match-any system-cpp-police-dot1x-auth
+  description DOT1X Auth
+class-map match-any WEBUI-MULTIMEDIA_STREAMING-DSCP
+ match dscp af31 
+ match dscp af32 
+ match dscp af33 
+class-map match-any system-cpp-police-data
+  description ICMP redirect, ICMP_GEN and BROADCAST
+class-map match-all WEBUI-REALTIME_INTERACTIVE-NBAR
+ match protocol attribute traffic-class real-time-interactive
+ match protocol attribute business-relevance business-relevant
+class-map match-any WEBUI-TRANSACTIONAL_DATA-DSCP
+ match dscp af21 
+ match dscp af22 
+ match dscp af23 
+class-map match-any system-cpp-police-stackwise-virt-control
+  description Stackwise Virtual
+class-map match-all WEBUI-TRANSACTIONAL_DATA-NBAR
+ match protocol attribute traffic-class transactional-data
+ match protocol attribute business-relevance business-relevant
+class-map match-any non-client-nrt-class
+class-map match-all WEBUI-MULTIMEDIA_STREAMING-NBAR
+ match protocol attribute traffic-class multimedia-streaming
+ match protocol attribute business-relevance business-relevant
+class-map match-any system-cpp-police-routing-control
+  description Routing control and Low Latency
+class-map match-any system-cpp-police-protocol-snooping
+  description Protocol snooping
+class-map match-any system-cpp-police-dhcp-snooping
+  description DHCP snooping
+class-map match-any system-cpp-police-system-critical
+  description System Critical and Gold Pkt
+!
+policy-map WEBUI-MARKING-IN
+ class WEBUI-VOICE-NBAR
+  set dscp ef
+ class WEBUI-BROADCAST_VIDEO-NBAR
+  set dscp cs5
+ class WEBUI-REALTIME_INTERACTIVE-NBAR
+  set dscp cs4
+ class WEBUI-MULTIMEDIA_CONFERENCING-NBAR
+  set dscp af41
+ class WEBUI-MULTIMEDIA_STREAMING-NBAR
+  set dscp af31
+ class WEBUI-SIGNALING-NBAR
+  set dscp cs3
+ class WEBUI-NETWORK_CONTROL-NBAR
+  set dscp cs6
+ class WEBUI-NETWORK_MANAGEMENT-NBAR
+  set dscp cs2
+ class WEBUI-TRANSACTIONAL_DATA-NBAR
+  set dscp af21
+ class WEBUI-BULK_DATA-NBAR
+  set dscp af11
+ class WEBUI-SCAVENGER-NBAR
+  set dscp cs1
+ class class-default
+  set dscp default
+policy-map system-cpp-policy
+policy-map WEBUI-QUEUING-OUT
+ class WEBUI-VOICE-DSCP
+  priority level 1 percent 1
+  queue-buffers ratio 5
+ class WEBUI-BROADCAST_VIDEO-DSCP
+  priority level 2 percent 30
+  queue-buffers ratio 5
+ class WEBUI-NETWORK_CONTROL-DSCP
+  bandwidth remaining percent 10 
+  queue-buffers ratio 5
+ class WEBUI-MULTIMEDIA_STREAMING-DSCP
+  bandwidth remaining percent 20 
+  queue-buffers ratio 10
+  queue-limit dscp af33 percent 80
+  queue-limit dscp af32 percent 90
+  queue-limit dscp af31 percent 100
+ class WEBUI-TRANSACTIONAL_DATA-DSCP
+  bandwidth remaining percent 20 
+  queue-buffers ratio 10
+  queue-limit dscp af23 percent 80
+  queue-limit dscp af22 percent 90
+  queue-limit dscp af21 percent 100
+ class WEBUI-BULK_DATA-DSCP
+  bandwidth remaining percent 14 
+  queue-buffers ratio 20
+  queue-limit dscp af13 percent 80
+  queue-limit dscp af12 percent 90
+  queue-limit dscp af11 percent 100
+ class WEBUI-SCAVENGER-DSCP
+  bandwidth remaining percent 1 
+  queue-buffers ratio 5
+ class class-default
+  bandwidth remaining percent 35 
+  queue-buffers ratio 40
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Port-channel1
+ description P2P-6800-OFFICE
+ switchport mode trunk
+ switchport nonegotiate
+ no keepalive
+ ip dhcp snooping trust
+!
+interface GigabitEthernet0/0
+ vrf forwarding Mgmt-vrf
+ no ip address
+ shutdown
+ negotiation auto
+!
+interface GigabitEthernet1/0/1
+!
+interface GigabitEthernet1/0/2
+!
+interface GigabitEthernet1/0/3
+!
+interface GigabitEthernet1/0/4
+!
+interface GigabitEthernet1/0/5
+!
+interface GigabitEthernet1/0/6
+!
+interface GigabitEthernet1/0/7
+!
+interface GigabitEthernet1/0/8
+!
+interface GigabitEthernet1/0/9
+!
+interface GigabitEthernet1/0/10
+!
+interface GigabitEthernet1/0/11
+!
+interface GigabitEthernet1/0/12
+!
+interface GigabitEthernet1/0/13
+!
+interface GigabitEthernet1/0/14
+!
+interface GigabitEthernet1/0/15
+!
+interface GigabitEthernet1/0/16
+!
+interface GigabitEthernet1/0/17
+!
+interface GigabitEthernet1/0/18
+!
+interface GigabitEthernet1/0/19
+!
+interface GigabitEthernet1/0/20
+!
+interface GigabitEthernet1/0/21
+!
+interface GigabitEthernet1/0/22
+!
+interface GigabitEthernet1/0/23
+!
+interface GigabitEthernet1/0/24
+!
+interface GigabitEthernet1/0/25
+!
+interface GigabitEthernet1/0/26
+!
+interface GigabitEthernet1/0/27
+!
+interface GigabitEthernet1/0/28
+!
+interface GigabitEthernet1/0/29
+!
+interface GigabitEthernet1/0/30
+!
+interface GigabitEthernet1/0/31
+!
+interface GigabitEthernet1/0/32
+!
+interface GigabitEthernet1/0/33
+!
+interface GigabitEthernet1/0/34
+!
+interface GigabitEthernet1/0/35
+!
+interface GigabitEthernet1/0/36
+!
+interface GigabitEthernet1/0/37
+!
+interface GigabitEthernet1/0/38
+!
+interface GigabitEthernet1/0/39
+!
+interface GigabitEthernet1/0/40
+!
+interface GigabitEthernet1/0/41
+ description Access Point
+ switchport access vlan 145
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/0/42
+ description Access Point
+ switchport access vlan 145
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/0/43
+ description Access Point
+ switchport access vlan 145
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/0/44
+ description Access Point
+ switchport access vlan 145
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/0/45
+ description Access Point
+ switchport access vlan 145
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/0/46
+ description Access Point
+ switchport access vlan 145
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/0/47
+ description Access Point
+ switchport access vlan 145
+ switchport mode access
+ spanning-tree portfast
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/0/48
+ description Access Point
+ switchport access vlan 145
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/1/1
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/1/2
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/1/3
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface GigabitEthernet1/1/4
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface TenGigabitEthernet1/1/1
+ description P2P-6800-OFFICE
+ switchport mode trunk
+ switchport nonegotiate
+ udld port aggressive
+ channel-group 1 mode active
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+ ip dhcp snooping trust
+!
+interface TenGigabitEthernet1/1/2
+ description P2P-6800-OFFICE
+ switchport mode trunk
+ switchport nonegotiate
+ udld port aggressive
+ channel-group 1 mode active
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+ ip dhcp snooping trust
+!
+interface TenGigabitEthernet1/1/3
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface TenGigabitEthernet1/1/4
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface TenGigabitEthernet1/1/5
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface TenGigabitEthernet1/1/6
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface TenGigabitEthernet1/1/7
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface TenGigabitEthernet1/1/8
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface FortyGigabitEthernet1/1/1
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface FortyGigabitEthernet1/1/2
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface TwentyFiveGigE1/1/1
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface TwentyFiveGigE1/1/2
+ service-policy input WEBUI-MARKING-IN
+ service-policy output WEBUI-QUEUING-OUT
+ ip nbar protocol-discovery
+!
+interface Vlan1
+ no ip address
+ no ip route-cache
+ shutdown
+!
+interface Vlan810
+ ip address IP_ADDRESS 255.255.254.0
+ no ip route-cache
+!
+ip default-gateway 10.25.110.1
+ip forward-protocol nd
+no ip http server
+ip http access-class ipv4 WEB-MGMT-ACCESS
+ip http authentication aaa
+ip http secure-server
+ip http client source-interface Vlan810
+ip ftp source-interface Vlan810
+ip ftp username Sky_Ftp
+ip ftp password 7 01570D1D642D121F
+ip tftp source-interface Vlan810
+!
+!
+!
+ip access-list standard WEB-MGMT-ACCESS
+ permit 10.25.146.0 0.0.0.255
+ permit 10.27.146.0 0.0.0.255
+ permit 10.41.8.0 0.0.7.255
+ permit 10.41.16.0 0.0.7.255
+ permit 10.41.136.0 0.0.7.255
+ permit 10.41.184.0 0.0.7.255
+ permit 10.26.240.0 0.0.7.255
+ permit 10.26.248.0 0.0.7.255
+!
+logging trap notifications
+logging facility local6
+logging source-interface Vlan810
+logging host 10.207.81.15
+logging host 10.72.152.31 transport udp port 50960
+access-list 30 permit 10.73.3.12
+access-list 30 permit 10.73.3.13
+access-list 30 permit 10.73.3.14
+access-list 30 permit 10.73.3.17
+access-list 30 permit 10.25.94.41
+access-list 30 permit 10.25.94.40
+access-list 30 permit 10.25.94.39
+access-list 30 permit 10.207.81.15
+access-list 40 permit 10.73.21.66
+access-list 40 permit 10.73.21.116
+access-list 40 permit 10.73.21.117
+access-list 40 permit 10.25.94.41
+access-list 40 permit 10.25.94.40
+access-list 40 permit 10.25.94.39
+access-list 40 permit 10.73.21.199
+access-list 40 permit 10.207.81.15
+access-list 40 permit 10.73.21.183
+access-list 40 permit 10.73.21.181
+access-list 40 permit 10.73.21.186
+access-list 40 permit 10.73.21.184
+access-list 40 permit 10.73.21.185
+access-list 40 permit 10.25.110.0 0.0.1.255
+access-list 40 permit 10.25.146.0 0.0.1.255
+access-list 40 permit 10.27.146.0 0.0.1.255
+access-list 40 permit 10.41.8.0 0.0.7.255
+access-list 40 permit 10.41.16.0 0.0.7.255
+access-list 40 permit 10.41.136.0 0.0.7.255
+access-list 40 permit 10.41.184.0 0.0.7.255
+access-list 40 permit 10.26.240.0 0.0.7.255
+access-list 40 permit 10.26.248.0 0.0.7.255
+access-list 40 permit 10.73.21.0 0.0.0.255
+access-list 40 permit 10.207.195.0 0.0.0.255
+access-list 40 permit 10.26.192.0 0.0.63.255
+access-list 40 permit 10.25.146.0 0.0.0.255
+access-list 40 permit 10.27.146.0 0.0.0.255
+access-list 50 permit 10.25.146.0 0.0.1.255
+access-list 50 permit 10.27.146.0 0.0.1.255
+access-list 50 permit 10.41.8.0 0.0.7.255
+access-list 50 permit 10.41.16.0 0.0.7.255
+!
+snmp-server community otm-fiber-ro RO 30
+snmp-server community m0nk3y RW 30
+snmp-server enable traps snmp authentication linkdown linkup coldstart warmstart
+snmp-server enable traps call-home message-send-fail server-fail
+snmp-server enable traps tty
+snmp-server enable traps vtp
+snmp-server enable traps vlancreate
+snmp-server enable traps vlandelete
+snmp-server enable traps port-security
+snmp-server enable traps license
+snmp-server enable traps cpu threshold
+snmp-server enable traps stackwise
+snmp-server enable traps fru-ctrl
+snmp-server enable traps flash insertion
+snmp-server enable traps flash removal
+snmp-server enable traps energywise
+snmp-server enable traps power-ethernet group 1 threshold 80
+snmp-server enable traps power-ethernet police
+snmp-server enable traps entity
+snmp-server enable traps envmon fan shutdown supply temperature status
+snmp-server enable traps config-copy
+snmp-server enable traps config
+snmp-server enable traps config-ctid
+snmp-server enable traps event-manager
+snmp-server enable traps bridge newroot topologychange
+snmp-server enable traps stpx inconsistency root-inconsistency loop-inconsistency
+snmp-server enable traps syslog
+snmp-server enable traps auth-framework sec-violation
+snmp-server enable traps ike policy add
+snmp-server enable traps ike policy delete
+snmp-server enable traps ike tunnel start
+snmp-server enable traps ike tunnel stop
+snmp-server enable traps ipsec cryptomap add
+snmp-server enable traps ipsec cryptomap delete
+snmp-server enable traps ipsec cryptomap attach
+snmp-server enable traps ipsec cryptomap detach
+snmp-server enable traps ipsec tunnel start
+snmp-server enable traps ipsec tunnel stop
+snmp-server enable traps ipsec too-many-sas
+snmp-server enable traps vlan-membership
+snmp-server enable traps errdisable
+snmp-server enable traps transceiver all
+snmp-server enable traps bulkstat collection transfer
+snmp-server enable traps mac-notification change move threshold
+snmp-server host 10.207.81.15 version 2c otm-fiber-ro 
+snmp ifmib ifindex persist
+!
+!
+!
+!
+control-plane
+ service-policy input system-cpp-policy
+!
+banner motd ^CCCCCC
+-----------------------------------------------------------------
+-                                                               -
+-                                                               -
+-             $$$$$$$$$$$$$$$$$$      $$$$$$      $$$$$$        -
+-           $$$$$$$$$$$$$$$$$$$$    $$$$$$$$$    $$$$$$         -
+-           $$$$$$  $$$$$ $$$$$$   $$$$$$$$$$$  $$$$$$          -
+-          $$$$$$         $$$$$$ $$$$$$$ $$$$$$$$$$$$           -
+-          $$$$$$$$$$$$   $$$$$$$$$$$$$   $$$$$$$$$$            -
+-           $$$$$$$$$$$$$ $$$$$$$$$$$      $$$$$$$$             -
+-              $$$$$$$$$$$$$$$$$$$$$$       $$$$$$              -
+-          $$$      $$$$$$$$$$$ $$$$$$      $$$$$$              -
+-         $$$$$$   $$$$$$$$$$$$  $$$$$$     $$$$$$              -
+-        $$$$$$$$$$$$$$$$$$$$$$   $$$$$$    $$$$$$              -
+-         $$$$$$$$$$$$   $$$$$$    $$$$$$   $$$$$$              -
+-                                                               -
+-                                                               -
+-MILANO SANTA GIULIA  HOST_NAME       IP_ADDRESS	-
+-----------------------------------------------------------------
+-          All connections to this device are logged            -
+-    Unauthorized use of this system is strictly prohibited     -
+- Violators will be prosecuted to the fullest extent of the law -
+-----------------------------------------------------------------
+^C
+!
+line con 0
+ logging synchronous
+ stopbits 1
+line vty 0 4
+ access-class 40 in
+ exec-timeout 20 0
+ transport input ssh
+line vty 5 15
+ access-class 40 in
+ exec-timeout 20 0
+ transport input ssh
+!
+ntp server 10.72.255.1 prefer
+ntp server 10.72.255.3
+!
+netconf legacy
+!
+!
+!
+!
+!
+gnmi-yang
+end

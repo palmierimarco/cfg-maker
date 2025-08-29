@@ -1,0 +1,100 @@
+
+vrf context SDWAN
+  rd LO3:556
+
+vlan 556
+  name EXT-FW-TRANSIT-SDWAN
+
+
+
+
+interface loopback3
+  vrf member SDWAN
+  ip address LO3/32
+
+interface Vlan556
+  no shutdown
+  vrf member SDWAN
+  no ip redirects
+  ip address IP_VLAN_556/29
+  no ipv6 redirects
+  ip ospf message-digest-key 10 md5 3 cd609a3565c78e76
+  ip ospf hello-interval 1
+  no ip ospf passive-interface
+  ip router ospf SDWAN area 0.0.0.0
+
+interface Ethernet1/20.TAG_ETH1_20
+  description p2p_Chennai_sdwan
+  encapsulation dot1q TAG_ETH1_20
+  vrf member SDWAN
+  ip address IP_ETH1_20/31
+  no shutdown
+
+
+
+
+route-map CONNECTED_to_OSPF_VRF_SDWAN_map permit 10
+  match ip address prefix-list CONNECTED_VRF_SDWAN 
+
+ip prefix-list CONNECTED_VRF_SDWAN seq 5 permit LO3/32
+
+
+
+
+route-map BGP_to_OSPF_VRF_SDWAN_map permit 10
+  match ip address prefix-list CHENNAI_PREFIX
+  set tag BGP_PEER_AS
+
+ip prefix-list CHENNAI_PREFIX seq 25 permit 10.126.0.0/18 le 32
+
+
+
+
+route-map OSPF_to_BGP_VRF_SDWAN_map permit 10
+  match ip address prefix-list ALL_NETWORKS
+
+ip prefix-list ALL_NETWORKS seq 5 permit 0.0.0.0/0 le 32
+
+
+
+
+route-map BGP-FROM-HUB_VRF_SDWAN_map permit 10
+  match ip address prefix-list CHENNAI_PREFIX
+
+
+route-map BGP-TO-HUB_VRF_SDWAN_map permit 10
+  match ip address prefix-list ALL_NETWORKS
+  set community 42030:242
+
+
+
+
+router ospf SDWAN
+  vrf SDWAN
+    bfd
+    router-id LO3
+    redistribute direct route-map CONNECTED_to_OSPF_VRF_SDWAN_map
+    redistribute bgp 4203000101 route-map BGP_to_OSPF_VRF_SDWAN_map
+    log-adjacency-changes
+    area 0.0.0.0 authentication message-digest
+    name-lookup
+    auto-cost reference-bandwidth 10000 Mbps
+    passive-interface default
+
+
+
+
+router bgp 4203000101
+  vrf SDWAN
+    local-as 4203000242
+    router-id LO3
+    address-family ipv4 unicast
+      redistribute ospf SDWAN route-map OSPF_to_BGP_VRF_SDWAN_map
+    neighbor BGP_NEIGHBOR
+      remote-as BGP_PEER_AS
+      log-neighbor-changes
+      description eBGP to BGP_PEER_DESCR
+      address-family ipv4 unicast
+        route-map BGP-FROM-HUB_VRF_SDWAN_map in
+        route-map BGP-TO-HUB_VRF_SDWAN_map out
+        soft-reconfiguration inbound always
